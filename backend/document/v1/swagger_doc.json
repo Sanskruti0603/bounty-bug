@@ -1,0 +1,255 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "description": "Auth-CRUD",
+    "version": "1.0",
+    "title": "Auth crud"
+  },
+  "basePath": "/api/v1",
+  "host": "localhost:5001",
+  "schemes": ["http"],
+
+  "paths": {
+
+    "/auth/signup": {
+      "post": {
+        "tags": ["authenticate"],
+        "summary": "Create an account",
+        "operationId": "signup",
+        "consumes": ["application/json"],
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "in": "body",
+            "name": "data",
+            "required": true,
+            "schema": {
+              "required": [
+                "firstName",
+                "lastName",
+                "email",
+                "password",
+                "phone",
+                "countryCode"
+              ],
+              "properties": {
+                "firstName": { "type": "string", "example": "Jane" },
+                "lastName": { "type": "string", "example": "Doe" },
+                "phone": { "type": "string", "example": "90909090909" },
+                "email": { "type": "string", "example": "abc@gmail.com" },
+                "password": { "type": "string", "example": "****" },
+                "countryCode": { "type": "string", "example": "91" }
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": { "description": "User created", "schema": { "$ref": "#/definitions/ApiResponse" } }
+        }
+      }
+    },
+
+    "/auth/login": {
+      "post": {
+        "tags": ["authenticate"],
+        "summary": "Login user",
+        "operationId": "login",
+        "consumes": ["application/json"],
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "in": "body",
+            "name": "data",
+            "required": true,
+            "schema": {
+              "required": ["email", "password"],
+              "properties": {
+                "email": { "type": "string", "example": "abc@gmail.com" },
+                "password": { "type": "string", "example": "****" }
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": { "description": "Login successful", "schema": { "$ref": "#/definitions/ApiResponse" } }
+        }
+      }
+    },
+
+    "/bug/create-bug": {
+      "post": {
+        "tags": ["Bug"],
+        "summary": "Create a bug",
+        "security": [{ "Bearer": [] }],
+        "consumes": ["application/json"],
+        "produces": ["application/json"],
+        "parameters": [
+          {
+            "in": "body",
+            "name": "data",
+            "required": true,
+            "schema": {
+              "required": ["title", "description", "bountyAmount"],
+              "properties": {
+                "title": { "type": "string", "example": "Login page crash" },
+                "description": { "type": "string", "example": "App crashes on login click" },
+                "bountyAmount": { "type": "number", "example": 500 }
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": { "description": "Bug created", "schema": { "$ref": "#/definitions/ApiResponse" } }
+        }
+      }
+    },
+
+    "/bug/get-all-bugs": {
+      "get": {
+        "tags": ["Bug"],
+        "summary": "Get all bugs",
+        "produces": ["application/json"],
+        "responses": {
+          "200": { "description": "List of bugs", "schema": { "$ref": "#/definitions/ApiResponse" } }
+        }
+      }
+    },
+
+    "/bug/get-bug/{id}": {
+      "get": {
+        "tags": ["Bug"],
+        "summary": "Get bug details",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "produces": ["application/json"],
+        "responses": {
+          "200": { "description": "Bug details", "schema": { "$ref": "#/definitions/ApiResponse" } }
+        }
+      }
+    },
+
+    "/bug/my-bugs": {
+      "get": {
+        "tags": ["Bug"],
+        "summary": "Get logged in user's bugs",
+        "security": [{ "Bearer": [] }],
+        "produces": ["application/json"],
+        "responses": {
+          "200": { "description": "My bugs", "schema": { "$ref": "#/definitions/ApiResponse" } }
+        }
+      }
+    },
+
+    "/bugSubmit/submit-solution/{id}": {
+      "post": {
+        "tags": ["Solution"],
+        "summary": "Submit solution for bug",
+        "security": [{ "Bearer": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "in": "body",
+            "name": "data",
+            "required": true,
+            "schema": {
+              "required": ["descriptionOfFix", "proof"],
+              "properties": {
+                "descriptionOfFix": { "type": "string", "example": "Fixed null check" },
+                "proof": { "type": "string", "example": "https://github.com/fix-link" }
+              }
+            }
+          }
+        ],
+        "produces": ["application/json"],
+        "responses": {
+          "200": { "description": "Solution submitted", "schema": { "$ref": "#/definitions/ApiResponse" } }
+        }
+      }
+    },
+
+    "/bugSubmit/get-solutions/{id}": {
+      "post": {
+        "tags": ["Solution"],
+        "summary": "Get solutions of a bug",
+        "security": [{ "Bearer": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "produces": ["application/json"],
+        "responses": {
+          "200": { "description": "Solutions list", "schema": { "$ref": "#/definitions/ApiResponse" } }
+        }
+      }
+    },
+
+    "/bug/approve-reject-solution/{id}": {
+      "post": {
+        "tags": ["Solution"],
+        "summary": "Approve or reject solution",
+        "security": [{ "Bearer": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "in": "body",
+            "name": "data",
+            "required": true,
+            "schema": {
+              "properties": {
+                "data": {
+                  "type": "string",
+                  "example": "approved"
+                }
+              }
+            }
+          }
+        ],
+        "produces": ["application/json"],
+        "responses": {
+          "200": { "description": "Solution updated", "schema": { "$ref": "#/definitions/ApiResponse" } }
+        }
+      }
+    }
+
+  },
+
+  "securityDefinitions": {
+    "Bearer": {
+      "type": "apiKey",
+      "name": "Authorization",
+      "in": "header",
+      "description": "Enter JWT token as: Bearer {token}"
+    }
+  },
+
+  "definitions": {
+    "ApiResponse": {
+      "type": "object",
+      "properties": {
+        "code": { "type": "integer", "format": "int32" },
+        "message": { "type": "string" },
+        "data": { "type": "object" }
+      }
+    }
+  }
+}
